@@ -165,11 +165,20 @@
     section{padding:80px 0}
     .stats-grid,.case-results{grid-template-columns:repeat(2,1fr)}
     .card,.card.third{grid-column:span 12}
-    .case-cols,.testis,.ai-grid,.about-grid{grid-template-columns:1fr}
+    .case-cols,.testis,.ai-grid,.about-grid,.artwork-grid{grid-template-columns:1fr}
     .phones{grid-template-columns:repeat(2,1fr)}
     .service{grid-template-columns:1fr}
     .case{margin:0 12px}
   }
+  /* ARTWORK & RENDER 3D */
+  .artwork-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .artwork-grid .ph{aspect-ratio:1/1;background:#fff;border:1px solid var(--line)}
+  .artwork-grid .ph.v.contain video{object-fit:contain}
+  .artwork-grid .render-note{font-size:13px;color:var(--muted);margin-top:12px}
+  .artwork-grid .timeline b{flex:0 0 110px}
+  .artwork-grid .timeline span{text-align:left;flex:1}
+  .artwork-grid p.lead{font-size:18px;color:#333;margin:0 0 22px;max-width:560px}
+  @media(max-width:900px){.artwork-grid{grid-template-columns:1fr;gap:28px}.artwork-grid .timeline b{flex-basis:96px}}
 </style>
 </head>
 <body>
@@ -181,6 +190,7 @@
     <ul>
       <li><a href="#work">Trabajo</a></li>
       <li><a href="#case">Caso Viteba</a></li>
+      <li><a href="#artwork">Artwork</a></li>
       <li><a href="#services">Servicios</a></li>
       <li><a href="#about">Sobre mí</a></li>
       <li><a href="#contact">Contacto</a></li>
@@ -401,6 +411,28 @@
   </div>
 </section>
 
+<!-- ARTWORK & RENDER 3D -->
+<section id="artwork">
+  <div class="wrap artwork-grid">
+    <div>
+      <div class="ph v contain"><video autoplay muted loop playsinline preload="metadata" poster="04_render_3d/viteba_bote_render3d_1x1.jpg" aria-label="Render 3D realista de un bote de cápsulas Viteba girando sobre fondo blanco"><source src="04_render_3d/viteba_bote_render3d_1x1.webm" type="video/webm"><source src="04_render_3d/viteba_bote_render3d_1x1.mp4" type="video/mp4"></video></div>
+      <p class="render-note">Render 3D realista de producto · Viteba</p>
+    </div>
+    <div>
+      <h2 style="font-size:clamp(40px,4.6vw,70px);font-weight:900;margin-bottom:24px">Artwork de packaging y etiquetado.</h2>
+      <p class="lead">Del diseño creativo al arte final listo para producción: coherente con la marca, ajustado a la normativa y viable técnicamente. Y con render 3D para ver el producto antes de que exista.</p>
+      <div class="timeline">
+        <div><b>Artworks</b><span>Adaptación y desarrollo de etiquetado y packaging para lanzamientos y renovaciones de producto</span></div>
+        <div><b>Normativa</b><span>Packaging de farmacia y nutracéutico con la normativa integrada desde el primer boceto</span></div>
+        <div><b>Artes finales</b><span>Preparación para imprenta: preimpresión, troqueles, imposición y revisión de pruebas</span></div>
+        <div><b>Render 3D</b><span>Renders y packshots realistas del producto para presentar y comunicar</span></div>
+        <div><b>Equipo</b><span>Trabajo directo con marketing, imprentas y proveedores hasta la entrega</span></div>
+        <div><b>Herramientas</b><span>Illustrator · InDesign · Photoshop · ArtiosCAD · Preps</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- SERVICES -->
 <section id="services">
   <div class="wrap">
@@ -463,7 +495,7 @@
   </div>
 </section>
 
-<!-- TESTIMONIALS -->
+<!-- TESTIMONIALS OCULTO de momento (sin reseñas reales). Para recuperar la sección, borra el inicio y el final de este comentario.
 <section id="testimonials" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head"><h2>Lo que dicen</h2><p class="lead">Quienes han trabajado conmigo en marketing, producto y producción.</p></div>
@@ -474,6 +506,7 @@
     </div>
   </div>
 </section>
+-->
 
 <!-- CONTACT -->
 <section id="contact" class="contact">
