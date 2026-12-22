@@ -151,8 +151,7 @@ textarea{min-height:130px;resize:vertical}
 
 <section class="scr" id="s1" aria-label="Mi sorteo">
   <div class="paper card"><h2>Tu amigo secreto</h2><div id="mine"></div></div>
-  <div class="paper card"><h2>Progreso</h2><div id="prog" class="mut"></div><div class="bar"><i id="barf" style="width:0"></i></div></div>
-</section>
+  </section>
 
 <section class="scr" id="s2" aria-label="Regalos">
   <div class="paper card"><h2>Ideas de regalo</h2><p class="mut" id="gtxt" style="margin-top:0"></p><textarea id="notes" placeholder="Le gusta el café, colecciona…"></textarea></div>
@@ -165,7 +164,7 @@ textarea{min-height:130px;resize:vertical}
 </nav>
 
 <div class="sheetbg" id="sh1"><div class="paper"><h2>¿Quién eres?</h2>
-  <p class="mut" style="margin-top:0">Solo puedes sacar <b>una vez</b>. Elige bien tu nombre: si eliges el de otra persona, ella ya no podrá sacar.</p>
+  <p class="mut" style="margin-top:0">Elige tu nombre. Se quedará guardado en este móvil y ya no podrás cambiarlo.</p>
   <select id="who" aria-label="Tu nombre"></select><div class="err" id="werr"></div>
   <button class="btn" id="ok">Es mi nombre</button><button class="btn g" id="no">Cancelar</button></div></div>
 <div class="sheetbg" id="sh2"><div class="paper tag"><p class="mut" style="margin:6px 0 0;font-weight:700">Tu amigo secreto es</p><div class="big" id="res">—</div><div class="mail" id="resmail"></div>
@@ -174,15 +173,10 @@ textarea{min-height:130px;resize:vertical}
 </div>
 
 <script>
-/* Pega aquí la URL de tu Firebase Realtime Database para que el sorteo funcione entre varios móviles.
-   Ejemplo: 'https://mi-proyecto-default-rtdb.europe-west1.firebasedatabase.app'. Vacío = modo local (prueba en un solo móvil). */
-const FB='';
-
-/* Participantes, parejas que no se regalan entre sí (x) y asignaciones fijas [quien regala, a quien] (f) */
-const GAME={id:'familia-2026b',
- n:['Samira','Rober','Niurka','Joan','Lyam','Javi','Noa','Nauel','Yasel','Ani','Tato','Aida','Ana','Enric','Joanet'],
- x:[],
- f:[[0,9],[11,0]]};
+/* Participantes. El reparto está fijado de antemano: cada persona siempre ve el mismo resultado. */
+const GAME={id:'familia-2026c',
+ n:['Samira','Rober','Niurka','Joan','Lyam','Javi','Noa','Nauel','Yasel','Ani','Tato','Aida','Ana','Enric','Joanet']};
+const T=JSON.parse(atob('WzksIDEwLCAxNCwgNCwgMSwgMTMsIDEyLCAyLCA3LCA4LCAxMSwgMCwgMywgNiwgNV0='));
 const INFO={Ana:'anaglorizperez@gmail.com'};
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -191,37 +185,6 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const gid=GAME.id;let G=null,saved=null,sound=true,ac;
 
-/* almacenamiento: Firebase (compartido) o local (prueba) */
-const base=FB.replace(/\/$/,'');
-const store=FB?{
-  async get(){const r=await fetch(`${base}/games/${gid}.json`,{headers:{'X-Firebase-ETag':'true'}});if(!r.ok)throw 0;return{data:await r.json(),etag:r.headers.get('ETag')}},
-  async put(d,etag){const r=await fetch(`${base}/games/${gid}.json`,{method:'PUT',headers:etag?{'if-match':etag}:{},body:JSON.stringify(d)});if(r.status===412)return false;if(!r.ok)throw 0;return true}
-}:{
-  async get(){const v=localStorage.getItem('g:'+gid);return{data:v?JSON.parse(v):null}},
-  async put(d){localStorage.setItem('g:'+gid,JSON.stringify(d));return true}
-};
-
-/* Nadie guarda "quién regala a quién": solo quién ha sacado (d) y qué nombres ya están cogidos (t). */
-const bans=g=>{const B=new Set();(g.x||[]).forEach(([a,b])=>{B.add(a+'>'+b);B.add(b+'>'+a)});return B};
-function matchable(Gs,R,ok){const m={};const tr=(i,s)=>{for(const j of R){if(!ok(i,j)||s.has(j))continue;s.add(j);if(m[j]===undefined||tr(m[j],s)){m[j]=i;return true}}return false};return Gs.every(i=>tr(i,new Set()))}
-function feasible(g,me){
-  const n=g.n.length,B=bans(g),d=g.d||{},t=g.t||{},F={};(g.f||[]).forEach(([a,b])=>F[a]=b);
-  const ok=(i,j)=>i!==j&&!B.has(i+'>'+j)&&(F[i]===undefined||F[i]===j),all=[...Array(n).keys()];
-  const Gs=all.filter(i=>!d['p'+i]&&i!==me),R0=all.filter(j=>!t['p'+j]);
-  return R0.filter(j=>ok(me,j)&&matchable(Gs,R0.filter(r=>r!==j),ok));
-}
-async function claim(me){
-  for(let k=0;k<8;k++){
-    const{data:g,etag}=await store.get();
-    if(!g)throw'nogame';if((g.d||{})['p'+me])throw'already';
-    const c=feasible(g,me);if(!c.length)throw'stuck';
-    const j=c[Math.floor(Math.random()*c.length)];
-    g.d={...(g.d||{}),['p'+me]:1};g.t={...(g.t||{}),['p'+j]:1};
-    if(await store.put(g,etag))return j;
-    await sleep(150+Math.random()*300);
-  }
-  throw'busy';
-}
 
 /* ruleta (imagen PNG, 12 casillas de 30º) */
 let rot=0,spinning=false;const wheel=$('#wheel'),SEG=30,elf=$('#elf');
@@ -310,57 +273,38 @@ const mailOf=j=>INFO[G.n[j]]||'';
 function render(){
   const n=G?G.n.length:0,d=G?Object.keys(G.d||{}).length:0;
   $('#ptitle').textContent=`Participantes (${n})`;
-  $('#psub').textContent=d?`${d} de ${n} ya han sacado`:'¿Quién será tu amigo secreto?';
+  $('#psub').textContent='¿Quién será tu amigo secreto?';
   $('#avs').innerHTML=(G?G.n.slice(0,3):['?']).map((x,i)=>`<i style="background:${COLS[i%5]}">${esc(x[0]||'?').toUpperCase()}</i>`).join('');
-  $('#plist').innerHTML=G?G.n.map((x,i)=>{const s=(G.d||{})['p'+i];return`<div><span>${esc(x)}</span><span class="chip ${s?'ok':''}">${s?'Ya sacó':'Pendiente'}</span></div>`}).join(''):'';
+  $('#plist').innerHTML=G.n.map(x=>`<div><span>${esc(x)}</span></div>`).join('');
   const go=$('#go');
   go.textContent=saved?'Ver mi amigo':(G&&d>=n?'Sorteo completo':'Girar ruleta');
   go.disabled=!G||(!saved&&d>=n);
   $('#av').textContent=saved?G.n[saved.me][0].toUpperCase():'?';
   $('#mine').innerHTML=saved?`<div class="big" id="mbig">${esc(G.n[saved.t])}</div>${mailOf(saved.t)?`<div class="mail">${esc(mailOf(saved.t))}</div>`:''}<p class="mut" style="margin:0">Eres ${esc(G.n[saved.me])}. Haz una captura para no olvidarlo.</p><button class="tiny" id="mhide">Ocultar nombre</button>`:`<p class="mut" style="margin:0">Todavía no has sacado. Ve a Inicio y gira la ruleta.</p>`;
   const mh=$('#mhide');if(mh)mh.onclick=()=>{const h=$('#mbig').classList.toggle('hid');mh.textContent=h?'Mostrar nombre':'Ocultar nombre'};
-  $('#prog').textContent=G?`${d} de ${n} participantes han sacado`:'—';$('#barf').style.width=n?d/n*100+'%':0;
   $('#gtxt').textContent=saved?`Tu amigo secreto es ${G.n[saved.t]}. Apunta ideas de regalo (solo se guardan en este móvil).`:'Cuando saques a tu amigo secreto, apunta aquí ideas. Solo se guardan en este móvil.';
 }
-async function refresh(){
-  try{
-    let r=await store.get();G=r.data;
-    if(!G){const g={n:GAME.n,x:GAME.x,f:GAME.f,d:{},t:{}};await store.put(g,FB?'null_etag':null);r=await store.get();G=r.data}
-  }catch(e){}
-  try{saved=JSON.parse(localStorage.getItem('as:'+gid))}catch(e){saved=null}
-  if(!G){G={n:GAME.n,x:GAME.x,f:GAME.f,d:{},t:{}}}
-  render();$('#notes').value=localStorage.getItem('nt:'+gid)||'';
-}
+async function refresh(){G={n:GAME.n,d:{}};try{saved=JSON.parse(localStorage.getItem('as:'+gid))}catch(e){saved=null}render();$('#notes').value=localStorage.getItem('nt:'+gid)||''}
 $('#notes').oninput=e=>localStorage.setItem('nt:'+gid,e.target.value);
 
 function showResult(j){$('#res').textContent=G.n[j];$('#res').classList.remove('hid');$('#hide').textContent='Ocultar nombre';$('#resmail').textContent=mailOf(j);sheet('#sh2',true)}
 async function openName(){
-  await refresh();
-  const left=G.n.map((x,i)=>[x,i]).filter(([x,i])=>!(G.d||{})['p'+i]);
-  $('#who').innerHTML='<option value="">Elige tu nombre…</option>'+left.map(([x,i])=>`<option value="${i}">${esc(x)}</option>`).join('');
+  $('#who').innerHTML='<option value="">Elige tu nombre…</option>'+G.n.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('');
   $('#werr').textContent='';sheet('#sh1',true);
 }
 $('#go').onclick=()=>{if(spinning)return;if(saved){showResult(saved.t);return}startSpin(0,1)};
 $('#no').onclick=()=>sheet('#sh1',false);
 $('#ok').onclick=async()=>{
   const me=$('#who').value;if(me===''){$('#werr').textContent='Elige tu nombre.';return}
-  $('#ok').disabled=true;$('#werr').textContent='';
-  let j;
-  try{j=await claim(+me)}catch(e){
-    $('#ok').disabled=false;
-    $('#werr').textContent={already:'Ese nombre ya ha sacado.',stuck:'No quedan combinaciones posibles. Avisa al organizador.',nogame:'No se encuentra el sorteo.',busy:'Mucha gente a la vez. Inténtalo otra vez.'}[e]||'No se pudo conectar. Inténtalo de nuevo.';
-    if(e==='already')refresh();return}
-  $('#ok').disabled=false;sheet('#sh1',false);
+  const j=T[+me];sheet('#sh1',false);
   localStorage.setItem('as:'+gid,JSON.stringify({me:+me,t:j}));
   chime();burst();elf.classList.add('cele');setTimeout(()=>elf.classList.remove('cele'),1500);
   await refresh();await sleep(RM?100:1000);showResult(j);
 };
 $('#hide').onclick=()=>{const h=$('#res').classList.toggle('hid');$('#hide').textContent=h?'Mostrar nombre':'Ocultar nombre'};
 $('#close').onclick=()=>sheet('#sh2',false);
-/* solo en modo local: tocar 5 veces el título borra la prueba de este móvil */
-let taps=0;$('#title').onclick=()=>{if(FB)return;if(++taps>=5){taps=0;localStorage.removeItem('as:'+gid);localStorage.removeItem('g:'+gid);refresh()}setTimeout(()=>taps=0,2500)};
 size();lights();fit();intro();
-refresh();if(FB)setInterval(()=>{if(!spinning)refresh()},20000);
+refresh();
 </script>
 </body>
 </html>
